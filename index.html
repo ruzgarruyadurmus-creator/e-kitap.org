@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaçmaSapan Kitaplık | Gereksiz Bilgiler Merkezi</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --bg: #f1f2f6;
+            --card-bg: #ffffff;
+            --accent: #ffa502;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--secondary); line-height: 1.6; }
+
+        header {
+            background: linear-gradient(135deg, #241b4b, #2f3542);
+            color: white;
+            text-align: center;
+            padding: 3rem 1rem;
+            border-bottom: 5px solid var(--accent);
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        header p { color: #ced6e0; font-size: 1.1rem; }
+
+        .controls {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+        }
+        input[type="text"] {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1rem;
+            border: 2px solid #dfe4ea;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        .filters button {
+            padding: 0.8rem 1.2rem;
+            border: none;
+            background: white;
+            color: var(--secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .filters button.active, .filters button:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .book-grid {
+            max-width: 1100px;
+            margin: 0 auto 4rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+        .book-card:hover { transform: translateY(-5px); }
+        .book-card.featured {
+            border: 3px solid var(--accent);
+        }
+
+        .book-cover {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            color: white;
+            position: relative;
+        }
+        .featured-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .book-info { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .badge {
+            align-self: flex-start;
+            background: #ffeaa7;
+            color: #d63031;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .book-title { font-size: 1.2rem; margin-bottom: 0.3rem; line-height: 1.3; }
+        .book-author { font-size: 0.85rem; color: #747d8c; margin-bottom: 1rem; }
+        .book-desc { font-size: 0.95rem; color: #57606f; margin-bottom: 1.5rem; flex: 1; }
+
+        .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .btn-read {
+            flex: 1;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-read:hover { background: var(--primary); }
+        .btn-pdf { background: #2ed573; color: #1e272e; }
+        .btn-pdf:hover { background: #26de81; }
+
+        /* Okuma Penceresi */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 750px;
+            width: 100%;
+            max-height: 88vh;
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1rem; right: 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #747d8c;
+        }
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 1rem;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            white-space: pre-line;
+            padding-right: 0.5rem;
+        }
+
+        footer { text-align: center; padding: 2rem; color: #747d8c; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 SaçmaSapan Kitaplık</h1>
+    <p>Okumasanız da olur ama okursanız zaman kaybedersiniz.</p>
+</header>
+
+<div class="controls">
+    <input type="text" id="searchInput" placeholder="Saçma bir kitap ara..." onkeyup="filterBooks()">
+    <div class="filters" id="filterButtons">
+        <button class="active" onclick="setCategory('Hepsi', this)">Tümü</button>
+        <button onclick="setCategory('Absürt Macera', this)">Absürt Macera</button>
+        <button onclick="setCategory('Kişisel Gelişmeme', this)">Kişisel Gelişmeme</button>
+        <button onclick="setCategory('Bilim Kurgu', this)">Bilim Kurgu</button>
+        <button onclick="setCategory('Yemek', this)">Yemek</button>
+    </div>
+</div>
+
+<div class="book-grid" id="bookGrid"></div>
+
+<div class="modal" id="readModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" style="padding-right: 2rem;">Kitap Başlığı</h2>
+        <p id="modalAuthor" style="color: #747d8c; font-size: 0.9rem; margin-top: 5px;"></p>
+        <hr style="margin: 12px 0; border: 0; border-top: 1px solid #eee;">
+        <div class="modal-body" id="modalContent"></div>
+    </div>
+</div>
+
+<footer>
+    GitHub Pages ile ücretsiz barındırılmaktadır. © 2026 Kolektif Hayal Gücü & SaçmaSapan Yayınları
+</footer>
+
+<script>
+    const books = [
+        {
+            id: 0,
+            featured: true,
+            title: "Turşu Gemisiyle Mars'a Giden Ketçaplı Domuzlar ve Sapanla Fırlatılan Ajan Sandalyenin Büyük Satranç İntikamı",
+            author: "Kolektif Hayal Gücü Yayınları (2026)",
+            category: "Absürt Macera",
+            emoji: "🥒🚀",
+            color: "#241b4b",
+            desc: "Çilekli makarna yağmurları, buz gitarlı pembe penguenler ve kare gökkuşakları arasında geçen destansı bir kaos hikayesi. (Tam Metin + PDF)",
+            pdfFile: "tursu-gemisi.pdf",
+            content: `BÖLÜM I: Çilekli Makarna Yağmuru ve Turşu Gemisi
+
+Mor bulutların üzerinde bale yapan turuncu filler, gökyüzünden yağan çilekli makarnaları şemsiye yerine kullandıkları dev mantarlarla yakalamaya çalışırken bir yandan da denizaltıların neden uçamadığını tartışıyorlardı. Bu sırada salatalık turşusundan yapılmış bir uzay gemisi, Mars'taki kütüphaneden ödünç aldığı konuşan ayakkabıları geri götürmek için zaman tünelinde geri geri yüzüyordu. Kütüphaneci zürafa, gözlüğünü buzdolabında unuttuğu için kitapların içindeki harfleri kızarmış patates sanıp hepsini ketçapla yemişti. Bunu duyan pembe penguenler, sıcak çölde kayak yapmayı bırakıp buzdan yaptıkları gitarlarla sessiz bir konser vermeye karar verdiler.
+
+Konserin en heyecanlı yerinde sahneye çıkan üç ayaklı bir sandalye, aslında kendisinin gizli bir ajan olduğunu ve karpuz çekirdeklerinin dünyayı ele geçirme planını çözdüğünü itiraf etti. Ancak dinleyiciler arasında bulunan uyurgezer kaktüsler, rüyalarında gördükleri uçan halıların trafik cezası yemesine o kadar çok üzülmüşlerdi ki gözyaşlarından oluşan nehirde kağıttan uçaklarla yarış yapmaya başladılar. Tüm bu karmaşanın ortasında, saati tersine çalışan bir çalar saat, dün sabahki kahvaltıyı yarın akşam yiyeceğini hatırlayınca sevincinden takla atarak kendini bir çaydanlığın içine sakladı ve sonsuza dek mor bir şarkı mırıldanmaya başladı. Çaydanlığın içindeki demlik poşeti ise bu gürültüden rahatsız olup bavulunu topladı ve pijama partisi düzenleyen bulutların yanına taşınarak emekli bir tost makinesiyle satranç oynamaya koyuldu; üstelik oyunun galibine ödül olarak kare şeklinde bir gökkuşağı verilecekti.
+
+Ve tam o sırada kare şeklindeki gökkuşağı ödülü duyunca, çaydanlığın içindeki çalar saat dayanamayıp dışarı fırladı: "BEN SATRANÇ BİLİYORUM, BEN OYNAYACAĞIM!" diye bağırdı. Ama emekli tost makinesi gözlüğünü takıp baktı: "Sen daha dün sabahki kahvaltıyı yarın yiyecektin, önce onu ye, sonra gel." Bunu duyan mor bulutların üzerindeki turuncu filler kahkahadan bale yapmayı bırakıp, çilekli makarna yağmurunda kaymaya başladılar. Kayarken de denizaltılara bağırdılar: "Uçamıyorsanız bari yüzün be!"
+
+-----------------------------------------
+
+BÖLÜM II: Kare Gökkuşağı ve Kızgın Kuşların Gelişi
+
